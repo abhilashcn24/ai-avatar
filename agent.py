@@ -1,5 +1,4 @@
 import os
-
 from dotenv import load_dotenv
 from prompts import AGENT_INSTRUCTION, SESSION_INSTRUCTION
 from livekit import agents
@@ -19,6 +18,11 @@ class Assistant(Agent):
     def __init__(self) -> None:
         super().__init__(instructions=AGENT_INSTRUCTION)
 
+    @property
+    def name(self) -> str:
+        return "nova-ai"
+
+
 
 async def entrypoint(ctx: agents.JobContext):
     mcp_server = MCPServerSse(
@@ -28,8 +32,7 @@ async def entrypoint(ctx: agents.JobContext):
     )
 
     agent = await MCPToolsIntegration.create_agent_with_tools(
-        agent_class=Assistant,
-        mcp_servers=[mcp_server]
+        agent_class=Assistant, mcp_servers=[mcp_server]
     )
 
     avatar = tavus.AvatarSession(
@@ -41,13 +44,12 @@ async def entrypoint(ctx: agents.JobContext):
     session = AgentSession(
         llm=openai.realtime.RealtimeModel(
             voice="coral",
+
             api_key=os.environ.get("OPENAI_API_KEY"),
         ),
     )
 
     await avatar.start(agent_session=session, room=ctx.room)
-
-
 
     await session.start(
         room=ctx.room,
